@@ -61,13 +61,21 @@ def execute(source, environment, proof, attempts=3):
                 result = subprocess.run(
                     [sys.executable, '-I', str(task)], cwd=directory, env=environment,
                     stdin=subprocess.DEVNULL, stdout=private_output,
-                    stderr=subprocess.DEVNULL,
+                    stderr=private_output,
                     timeout=max(1, min(45 * 60, deadline - time.monotonic())),
                 )
                 private_output.seek(0)
-                verified = any(line.startswith(proof) for line in private_output)
+                lines = list(private_output)
+                verified = any(line.startswith(proof) for line in lines)
                 if result.returncode == 0 and verified:
                     return True
+                # Only fixed categories may leave the private capture.
+                private_text = b''.join(lines)
+                category = ('dependency' if b'ModuleNotFoundError' in private_text else
+                            'browser-timeout' if b'TimeoutError' in private_text else
+                            'browser-launch' if b'Executable doesn\'t exist' in private_text else
+                            'validation' if b'RuntimeError' in private_text else 'unknown')
+                print('Task diagnostic: ' + category, flush=True)
             if attempt + 1 < attempts and time.monotonic() + 30 < deadline:
                 time.sleep(30)
     return False
