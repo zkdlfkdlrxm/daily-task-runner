@@ -29,9 +29,12 @@ def unpack(program, settings, inputs):
     compile(source, 'private_task.py', 'exec')
     excluded = {'JOB_PROGRAM', 'JOB_SETTINGS', 'GH_TOKEN', 'GITHUB_TOKEN',
                 'ACTIONS_ID_TOKEN_REQUEST_TOKEN', 'ACTIONS_ID_TOKEN_REQUEST_URL'}
-    environment = {k: v for k, v in os.environ.items() if k not in excluded}
+    reserved = ('GITHUB_', 'ACTIONS_', 'RUNNER_', 'JOB_')
+    environment = {k: v for k, v in os.environ.items()
+                   if k not in excluded and not k.startswith(reserved)}
     for key, value in config['environment'].items():
-        if not re.fullmatch(r'[A-Z][A-Z0-9_]*', key) or not isinstance(value, str):
+        if (not re.fullmatch(r'[A-Z][A-Z0-9_]*', key) or not isinstance(value, str)
+                or key.startswith(reserved) or key == 'GH_TOKEN'):
             raise ValueError('environment')
         environment[key] = value
     for public_name, rule in config.get('arguments', {}).items():
