@@ -71,7 +71,12 @@ def execute(source, environment, proof, attempts=3):
                     return True
                 # Only fixed categories may leave the private capture.
                 private_text = b''.join(lines)
-                category = ('dependency' if b'ModuleNotFoundError' in private_text else
+                category = ('authentication' if b'session expired' in private_text or b'requires verification' in private_text else
+                            'document-unavailable' if b'unavailable at' in private_text else
+                            'target-occupied' if b'append cells are no longer empty' in private_text else
+                            'document-dialog' if b'Workbook dialog:' in private_text or b'Workbook copy dialog:' in private_text else
+                            'clipboard' if b'did not return the selected cells' in private_text else
+                            'dependency' if b'ModuleNotFoundError' in private_text else
                             'browser-timeout' if b'TimeoutError' in private_text else
                             'browser-launch' if b'Executable doesn\'t exist' in private_text else
                             'validation' if b'RuntimeError' in private_text else 'unknown')
