@@ -81,6 +81,9 @@ def execute(source, environment, proof, attempts=3):
                             'browser-launch' if b'Executable doesn\'t exist' in private_text else
                             'validation' if b'RuntimeError' in private_text else 'unknown')
                 print('Task diagnostic: ' + category, flush=True)
+                locations = re.findall(rb'(?:PRIVATE_TASK_LOCATION=|private_task\.py", line )(\d{1,6})', private_text)
+                if locations:
+                    print('Task diagnostic locations: ' + ','.join(item.decode('ascii') for item in locations[-12:]), flush=True)
             if attempt + 1 < attempts and time.monotonic() + 30 < deadline:
                 time.sleep(30)
     return False
