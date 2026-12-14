@@ -1,0 +1,7 @@
+*
+!README.md
+!quiet_runner.py
+!.gitignore
+!.github/
+!.github/workflows/
+!.github/workflows/execute.yml
