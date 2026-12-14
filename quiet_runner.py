@@ -38,10 +38,13 @@ def unpack(program, settings, inputs):
             raise ValueError('environment')
         environment[key] = value
     for public_name, rule in config.get('arguments', {}).items():
+        key = rule.get('environment', '')
+        if not re.fullmatch(r'[A-Z][A-Z0-9_]*', key) or key.startswith(reserved) or key == 'GH_TOKEN':
+            raise ValueError('argument environment')
         value = arguments.get(public_name, '') or ''
         if not isinstance(value, str) or value and not re.fullmatch(rule['pattern'], value):
             raise ValueError('argument')
-        environment[rule['environment']] = value
+        environment[key] = value
     proof = config['success_prefix'].encode('utf-8')
     if not proof or len(proof) > 120:
         raise ValueError('proof')
